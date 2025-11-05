@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>王者荣耀中路英雄推荐</title>
+    <style>
+        * {margin: 0; padding: 0; box-sizing: border-box;}
+        body {font-family: "微软雅黑"; background: #f5f5f5;}
+        /* 导航栏加载动画 + 基础样式 */
+        header {
+            background: #2f5496; 
+            color: #fff; 
+            padding: 15px 20px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            opacity: 0;
+            transform: translateY(-20px);
+            animation: fadeDown 0.8s ease forwards;
+        }
+        .logo {font-size: 20px; font-weight: bold;}
+        nav ul {display: flex; gap: 20px; list-style: none;}
+        /* 导航栏文字动画 */
+        nav a {
+            color: #fff; 
+            text-decoration: none;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        nav a:hover {color: #ffe5b4;}
+        nav a::after {
+            content: "";
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #ffe5b4;
+            transition: width 0.3s ease;
+        }
+        nav a:hover::after {width: 100%;}
+
+        /* 首页横幅优化：新增背景渐变+文字逐行动画 */
+        .banner {
+            position: relative; 
+            height: 280px; /* 适当增高，更有首页视觉重心 */
+            /* 新增渐变背景，比纯色更有层次 */
+            background: linear-gradient(135deg, #ffe5b4 0%, #ffcc80 100%); 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            text-align: center;
+            opacity: 0;
+            animation: fadeIn 1s ease forwards 0.3s;
+            overflow: hidden; /* 隐藏装饰元素的溢出部分 */
+        }
+        /* 新增横幅装饰元素（动态漂浮的小圆圈） */
+        .banner::before, .banner::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            animation: float 6s ease-in-out infinite;
+        }
+        .banner::before {
+            width: 80px;
+            height: 80px;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+        .banner::after {
+            width: 50px;
+            height: 50px;
+            bottom: 20%;
+            right: 15%;
+            animation-delay: 1.5s; /* 延迟动画，避免同步单调 */
+        }
+        /* 横幅文字逐行渐显+上浮 */
+        .banner-text h1 {
+            font-size: 28px;
+            margin-bottom: 15px;
+            color: #2f5496;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: textUp 0.8s ease forwards 1s; /* 延迟1s，等横幅加载完再动 */
+        }
+        .banner-text p {
+            font-size: 16px;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: textUp 0.8s ease forwards 1.3s; /* 再延迟0.3s，形成递进 */
+        }
+
+        /* 标题装饰样式 */
+        .content-section, .about-section {
+            max-width: 1200px; 
+            margin: 30px auto; 
+            padding: 0 20px;
+        }
+        .content-section h2, .about-section h2 {
+            color: #2f5496; 
+            margin-bottom: 20px; 
+            text-align: center;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        .content-section h2::after, .about-section h2::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: #2f5496;
+        }
+
+        /* 英雄卡片布局 + 上浮动画 */
+        .hero-container {display: flex; gap: 20px; flex-wrap: wrap;}
+        .hero-item {
+            flex: 1; 
+            min-width: 300px; 
+            background: #fff; 
+            padding: 20px; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border-top: 3px solid #2f5496;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .hero-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .hero-item h3 {
+            color: #2f5496; 
+            margin: 10px 0;
+            font-size: 18px;
+        }
+        /* 英雄图片悬停放大 */
+        .hero-item img {
+            transition: transform 0.3s ease;
+            width: 100%;
+        }
+        .hero-item img:hover {transform: scale(1.05);}
+
+        /* 出装区域滚动淡入 + 基础样式 */
+        .about-section {
+            padding: 20px; 
+            background: #fff; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        .about-section.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* 出装文字逐行渐显 */
+        .text-line {
+            opacity: 0;
+            transform: translateX(10px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+        .text-line.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        footer {
+            text-align: center; 
+            padding: 20px; 
+            background: #2f5496; 
+            color: #fff; 
+            margin-top: 30px;
+        }
+
+        /* 所有动画关键帧 */
+        @keyframes fadeDown {
+            to {opacity: 1; transform: translateY(0);}
+        }
+        @keyframes fadeIn {
+            to {opacity: 1;}
+        }
+        @keyframes textUp {
+            to {opacity: 1; transform: translateY(0);}
+        }
+        @keyframes float {
+            0%, 100% {transform: translateY(0);}
+            50% {transform: translateY(-20px);} /* 上下漂浮效果 */
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">王者中路图鉴</div>
+        <nav>
+            <ul>
+                <li><a href="#home">首页</a></li>
+                <li><a href="#hero-list">英雄推荐</a></li>
+                <li><a href="#about">出装思路</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <!-- 首页横幅（新增动画核心区域） -->
+        <section id="home" class="banner">
+            <div class="banner-text">
+                <h1>掌控中路节奏 制霸峡谷战场</h1>
+                <p>从法刺到工具人，盘点当前版本最强中路英雄，助你轻松上王者！</p>
+            </div>
+        </section>
+
+        <section id="hero-list" class="content-section">
+            <h2>版本强势中路推荐</h2>
+            <div class="hero-container">
+                <div class="hero-item">
+                    <img src="images/hero1.jpg" alt="不知火舞">
+                    <h3>不知火舞</h3>
+                    <p>法刺代表英雄，位移灵活且爆发极高，可快速游走支援上下路。被动的翻滚机制让她容错率拉满，后期一套技能可秒杀敌方脆皮，是当前版本游走型中路的首选。</p>
+                </div>
+                <div class="hero-item">
+                    <img src="images/hero2.jpg" alt="沈梦溪">
+                    <h3>沈梦溪</h3>
+                    <p>消耗型法师标杆，一技能远程消耗能力极强，二技能可加速调整位置或逃生。大招的大范围AOE伤害适合团战分割战场，清线速度快，能轻松掌控中路兵线节奏。</p>
+                </div>
+                <div class="hero-item">
+                    <img src="images/hero3.jpg" alt="张良">
+                    <h3>张良</h3>
+                    <p>功能性法师首选，大招的稳定强控是敌方刺客的克星。清线速度快，配合被动的真实伤害能持续压制对手，团战中只需找准时机控住关键目标，即可为团队创造胜利条件。</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="about-section">
+            <h2>中路通用出装思路</h2>
+            <p class="text-line">法刺类（如不知火舞）：冷静之靴+回响之杖+痛苦面具+博学者之怒+虚无法杖+辉月；</p>
+            <p class="text-line">消耗类（如沈梦溪）：秘法之靴+痛苦面具+回响之杖+博学者之怒+虚无法杖+梦魇之牙；</p>
+            <p class="text-line">功能类（如张良）：疾步之靴+痛苦面具+冰霜法杖+不祥征兆+魔女斗篷+虚无法杖。</p>
+            <p class="text-line">根据敌方阵容灵活调整防御装和穿透装，优先保证清线和支援效率。</p>
+        </section>
+    </main>
+
+    <footer>
+        <p>版权所有 © 2025 管理学院 信息管理与信息系统1班 - 熊悦</p>
+        <p>图像来源：王者荣耀官方素材、花瓣网</p>
+    </footer>
+
+    <!-- 滚动动画JS代码 -->
+    <script>
+        window.addEventListener("scroll", function() {
+            const aboutSection = document.querySelector(".about-section");
+            const sectionTop = aboutSection.getBoundingClientRect().top;
+            const windowHeight = window.innerHeight;
+            const textLines = document.querySelectorAll(".text-line");
+
+            if (sectionTop < windowHeight * 0.8) {
+                aboutSection.classList.add("show");
+                // 逐行延迟显示文字
+                textLines.forEach((line, index) => {
+                    setTimeout(() => {
+                        line.classList.add("show");
+                    }, 100 * index);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
